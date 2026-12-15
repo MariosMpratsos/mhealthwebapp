@@ -1,14 +1,10 @@
+
 services:
 
   backend:
     image: ghcr.io/${GITHUB_REPOSITORY}/mhealth-backend:${IMAGE_TAG:-latest}
     container_name: mhealth-backend
     restart: unless-stopped
-
-    environment:
-      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
-      SQLITE_PATH: /data/db.sqlite3
 
     expose:
       - "8000"
@@ -73,7 +69,6 @@ services:
     container_name: mhealth-prometheus
     restart: unless-stopped
 
-    # No public port. For debugging, use an SSH tunnel to 127.0.0.1:9090:
     ports:
       - "127.0.0.1:9090:9090"
 
@@ -90,15 +85,8 @@ services:
     container_name: mhealth-grafana
     restart: unless-stopped
 
-    # No published port: it's reached through nginx at /grafana/
     expose:
       - "3000"
-
-    environment:
-      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is required}
-      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s/grafana/"
-      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
 
     volumes:
       - grafana-data:/var/lib/grafana
